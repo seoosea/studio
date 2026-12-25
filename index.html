@@ -5,127 +5,236 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PLAYSTEAM 갤러리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#fff7ef;--ink:#1f1a2e;--soft:#6e6478;--line:#efdccb;--panel:#fff;--pink:#ff4f86;--blue:#2f8cff;--lemon:#ffc928;--green:#1fb574}
-@media (prefers-color-scheme:dark){:root{--bg:#17131f;--ink:#f6eee6;--soft:#b3a8bd;--line:#3a3047;--panel:#221c2d}}
-*{box-sizing:border-box;min-width:0}
+/* 흑백 · 직각 · 각진 글씨. 작품마다 다른 흑백 무늬 표지 */
+:root{--ink:#0b0b0b;--paper:#fff;--soft:#5a5a5a;--mist:#f2f2f0}
+*{box-sizing:border-box;min-width:0;border-radius:0!important}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
-:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--ink);color:var(--bg)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-block:16px}
-.logo{font-family:Jua,sans-serif;font-size:28px;color:var(--bg);text-decoration:none}
-.logo b{color:var(--lemon);font-weight:400}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav a{color:var(--bg);text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
-nav a.on{background:var(--lemon);color:#1f1a2e}
-main.wrap{padding-block:28px 60px}
-.hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
-.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
-.hero p{margin:0;color:var(--soft);max-width:46ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.bar input{flex:1 1 220px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);min-height:44px}
-.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-.cover{height:120px;display:flex;align-items:center;justify-content:center;font-family:Jua,sans-serif;font-size:64px;color:#fff}
-.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.body h3{margin:0;font-size:22px;line-height:1.2}
-.who{color:var(--soft);font-size:14px;margin:0}
-.intro{margin:0;font-size:15px;flex:1}
-.tags{display:flex;flex-wrap:wrap;gap:4px}
-.tag{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
-.acts{display:flex;gap:8px;margin-top:8px}
-.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-family:Jua,sans-serif;font-size:18px;background:var(--line);color:var(--ink)}
-.btn.go{background:var(--pink);color:#fff}
-.btn.ok{background:var(--green);color:#fff}
-.btn.warn{background:#e0453a;color:#fff}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--soft)}
-.form{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;max-width:720px}
-.row{display:grid;gap:6px}
-.row label,.lab{font-weight:700;font-size:15px}
-.row input[type=text],.row input[type=email],.row input[type=password],.row textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:44px}
-.row textarea{min-height:80px;resize:vertical}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
-.checks label{display:flex;align-items:center;gap:6px;font-weight:400;min-height:36px}
-.checks input{width:20px;height:20px;accent-color:var(--pink)}
-.hint{font-size:14px;color:var(--soft);margin:0}
-.msg{min-height:1.5em;margin:0;font-weight:700}
-.msg.bad{color:#e0453a}.msg.good{color:var(--green)}
-.list{display:grid;gap:12px}
-.item{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.item .info{flex:1 1 260px}
-.item h3{margin:0;font-size:20px}
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-dialog{border:0;padding:0;border-radius:18px;width:min(1100px,96vw);height:min(860px,92vh);background:var(--ink);color:var(--bg)}
-dialog::backdrop{background:rgba(20,15,30,.7)}
-.dlg{display:grid;grid-template-rows:auto 1fr auto;height:100%}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
-.dhead h2{margin:0;font-size:22px}
-dialog iframe{width:100%;height:100%;border:0;background:#fff}
-.dfoot{padding:8px 14px;font-size:14px;opacity:.85}
-.setup{background:#fff3c4;color:#1f1a2e;border-radius:16px;padding:16px 18px;margin-bottom:20px}
-@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dark :focus-visible,dialog :focus-visible{outline-color:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+
+<style>
+header{border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Do Hyeon",sans-serif;font-size:26px;color:var(--ink);text-decoration:none}
+.mark{width:34px;height:34px;background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px}
+.mark i{background:#fff}.mark i:nth-child(2),.mark i:nth-child(3){background:transparent;border:2px solid #fff}
+nav{display:flex;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:9px 16px;min-height:44px;display:flex;align-items:center;border:2px solid var(--ink);margin-left:-2px;font-weight:600;font-size:15px;transition:background .15s}
+nav a:hover{background:var(--mist)}
+nav a.on{background:var(--ink);color:#fff}
+</style>
 <header><div class="wrap">
- <a class="logo" href="#gallery" id="logo">PLAYSTEAM <b>갤러리</b></a>
+ <a class="logo" href="#gallery"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="logoText">PLAYSTEAM 갤러리</span></a>
  <nav><a href="#gallery" data-v="gallery">작품 보기</a><a href="#upload" data-v="upload">작품 올리기</a><a href="#teacher" data-v="teacher">선생님</a></nav>
 </div></header>
 
-<main class="wrap">
- <div class="setup" id="setup" hidden>아직 Firebase 설정이 들어 있지 않아요. 설명서 2단계대로 파일 위쪽의 firebaseConfig 칸을 채워 주세요.</div>
+<style>
+.band{background:var(--ink);color:#fff}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;padding-top:clamp(32px,5vw,56px);padding-bottom:clamp(28px,4vw,44px)}
+.band h1{font-size:clamp(40px,6.5vw,76px);line-height:1;margin:0 0 14px}
+.band p{margin:0;color:#cfcfcf;max-width:42ch}
+.stats{display:flex;gap:0;margin-top:22px}
+.stat{border:2px solid #fff;padding:10px 18px;margin-right:-2px}
+.stat b{display:block;font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:34px;line-height:1}
+.stat span{font-size:13px;color:#cfcfcf}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-self:end}
+.tiles i{background:#fff;aspect-ratio:1}
+.tiles i.o{background:transparent;border:2px solid #fff}
+.tiles i.c{border-radius:50%!important}
+.tiles i.n{background:transparent}
+.page{padding-top:32px;padding-bottom:72px}
+.setup{border:2px solid var(--ink);background:var(--mist);padding:16px 18px;margin-bottom:24px;font-weight:600}
+@media(max-width:760px){.band .wrap{grid-template-columns:minmax(0,1fr)}.tiles i:nth-child(n+17){display:none}}
+</style>
+<section class="band dark" id="band">
+ <div class="wrap">
+  <div>
+   <h1 id="bandTitle">우리가 만든 웹앱</h1>
+   <p id="bandText">바이브코딩 수업에서 AI와 함께 만든 작품을 모았어요. 메뉴를 고르고 눌러서 바로 실행해 보세요.</p>
+   <div class="stats"><div class="stat"><b id="sWorks">0</b><span>공개 작품</span></div><div class="stat"><b id="sMenus">0</b><span>메뉴</span></div></div>
+  </div>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+ </div>
+</section>
 
+<main class="wrap page">
+ <div class="setup" id="setup" hidden>아직 Firebase 설정이 없어요. config.js 파일을 index.html과 같은 곳에 올려 주세요.</div>
+
+ <style>
+ .tabsLine{display:flex;flex-wrap:wrap;gap:4px 26px;border-bottom:2px solid var(--ink);margin-bottom:14px}
+ .tabsLine button{background:none;border:0;border-bottom:6px solid transparent;padding:10px 0 8px;margin-bottom:-2px;cursor:pointer;font-family:"Do Hyeon",sans-serif;font-size:24px;color:var(--soft);min-height:44px}
+ .tabsLine button:hover{color:var(--ink)}
+ .tabsLine button.on{color:var(--ink);border-bottom-color:var(--ink)}
+ .tabsLine button small{font-family:"IBM Plex Sans KR",sans-serif;font-size:13px;margin-left:4px}
+ .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+ .desc{color:var(--soft);margin:0}
+ .search{width:min(100%,340px);border:2px solid var(--ink);padding:10px 14px;background:#fff;min-height:44px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+ .card{background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+ .card:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--ink)}
+ .cover{position:relative;height:150px;border-bottom:2px solid var(--ink);overflow:hidden;background:#fff}
+ .cover svg{position:absolute;inset:0;width:100%;height:100%}
+ .letter{position:absolute;right:12px;bottom:12px;width:58px;height:58px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:"Do Hyeon",sans-serif;font-size:36px}
+ .mtag{position:absolute;left:12px;top:12px;background:#fff;border:2px solid var(--ink);padding:1px 8px;font-size:13px;font-weight:600}
+ .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+ .body h3{margin:0;font-size:26px;line-height:1.15}
+ .who{color:var(--soft);font-size:14px;margin:0}
+ .intro{margin:4px 0 0;font-size:15px;flex:1}
+ .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .btn{border:2px solid var(--ink);padding:8px 16px;min-height:44px;cursor:pointer;font-family:"Do Hyeon",sans-serif;font-size:19px;background:#fff;color:var(--ink);transition:transform .12s,box-shadow .12s}
+ .btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+ .btn:active{transform:none;box-shadow:none}
+ .btn.go{background:var(--ink);color:#fff}
+ .btn.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+ .btn.quiet:hover{box-shadow:none;transform:none;border-color:var(--ink)}
+ .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+ .empty{border:2px dashed var(--ink);padding:48px 20px;text-align:center;color:var(--soft);grid-column:1/-1}
+ .msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
+ .msg.bad{background:var(--ink);color:#fff;padding:4px 10px;display:inline-block}
+ .msg.good{border-left:6px solid var(--ink);padding-left:10px}
+ </style>
  <section id="v-gallery">
-  <div class="hero"><h1>우리가 만든 웹앱</h1><p>바이브코딩 수업에서 학생들이 AI와 함께 만든 작품이에요. 눌러서 바로 실행해 보세요.</p></div>
-  <div class="bar"><input id="q" type="search" placeholder="작품 이름, 회사 이름으로 찾기" aria-label="작품 찾기"><div id="fchips" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+  <div class="tabsLine" id="gMenus" role="tablist"></div>
+  <div class="toolbar"><p class="desc" id="gDesc"></p><input class="search" id="q" type="search" placeholder="작품, 회사, 별명으로 찾기" aria-label="작품 찾기"></div>
   <div class="grid" id="grid"></div>
   <p class="msg" id="gmsg"></p>
  </section>
 
+ <style>
+ .formWrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+ .form{border:2px solid var(--ink);padding:24px;display:grid;gap:18px;background:#fff}
+ .form h2{margin:0;font-size:32px}
+ .row{display:grid;gap:6px}
+ .row label,.lab{font-weight:700;font-size:15px}
+ .row small{color:var(--soft);font-weight:400}
+ .row input[type=text],.row input[type=email],.row input[type=password],.row textarea,.row select{width:100%;border:2px solid var(--ink);padding:10px 12px;background:#fff;min-height:46px}
+ .row textarea{min-height:84px;resize:vertical}
+ .row input[type=file]{border:2px dashed var(--ink);padding:14px;background:var(--mist);width:100%}
+ .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+ .names{display:grid;gap:8px}
+ .nameRow{display:flex;gap:8px}
+ .nameRow input{flex:1}
+ .nameRow button{width:46px;min-height:46px;border:2px solid var(--ink);background:#fff;cursor:pointer;font-size:20px}
+ .add{justify-self:start;background:none;border:0;padding:4px 0;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:36px}
+ .hint{font-size:14px;color:var(--soft);margin:0}
+ .side{border:2px solid var(--ink);background:var(--mist);padding:22px}
+ .side h3{margin:0 0 10px;font-size:24px}
+ .side ol{margin:0;padding-left:20px;display:grid;gap:8px}
+ @media(max-width:820px){.formWrap{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+ </style>
  <section id="v-upload" hidden>
-  <div class="hero"><h1>작품 올리기</h1><p>올린 작품은 선생님이 확인한 뒤에 갤러리에 보여요. 진짜 이름 대신 별명을 써 주세요.</p></div>
-  <form class="form" id="upForm" novalidate>
-   <div class="two">
-    <div class="row"><label for="uTitle">작품 이름</label><input type="text" id="uTitle" maxlength="40" required></div>
-    <div class="row"><label for="uCompany">회사(팀) 이름</label><input type="text" id="uCompany" maxlength="30" required></div>
-   </div>
-   <div class="two">
-    <div class="row"><label for="uNick">별명</label><input type="text" id="uNick" maxlength="20" required></div>
-    <div class="row"><label for="uCode">수업 코드</label><input type="text" id="uCode" maxlength="20" required autocomplete="off"></div>
-   </div>
-   <div class="row"><label for="uIntro">한 줄 소개</label><textarea id="uIntro" maxlength="120" required placeholder="예) 버튼만 누르면 우리 회사 로고송이 나와요"></textarea></div>
-   <div class="row"><span class="lab">사용한 기능</span><div class="checks" id="uFeat"></div></div>
-   <div class="row"><label for="uFile">HTML 파일</label><input type="file" id="uFile" accept=".html,.htm,text/html" required><p class="hint">AI가 만든 HTML 파일 하나를 골라요. 900KB까지 올릴 수 있어요.</p></div>
-   <div class="acts"><button type="button" class="btn" id="uPreview">미리 실행해 보기</button><button type="submit" class="btn go" id="uSend">올리기</button></div>
-   <p class="msg" id="umsg" role="status"></p>
-  </form>
+  <div class="formWrap">
+   <form class="form" id="upForm" novalidate>
+    <h2>작품 올리기</h2>
+    <div class="row"><label for="uMenu">어느 메뉴에 올릴까요?</label><select id="uMenu"></select></div>
+    <div class="row"><label for="uTitle">작품 이름</label><input type="text" id="uTitle" maxlength="40"></div>
+    <div class="two">
+     <div class="row"><label for="uCompany">회사(팀) 이름</label><input type="text" id="uCompany" maxlength="30"></div>
+     <div class="row"><label for="uNick">별명 <small>갤러리에 보여요</small></label><input type="text" id="uNick" maxlength="20"></div>
+    </div>
+    <div class="row"><span class="lab">만든 사람 이름 <small>선생님만 봐요 · 여러 명이면 추가</small></span>
+     <div class="names" id="uNames"></div>
+     <button type="button" class="add" id="addName">+ 이름 추가</button>
+    </div>
+    <div class="row"><label for="uIntro">한 줄 소개</label><textarea id="uIntro" maxlength="120" placeholder="예) 버튼만 누르면 우리 회사 로고송이 나와요"></textarea></div>
+    <div class="row"><label for="uCode">수업 코드</label><input type="text" id="uCode" maxlength="30" autocomplete="off"></div>
+    <div class="row"><label for="uFile">HTML 파일</label><input type="file" id="uFile" accept=".html,.htm,text/html"><p class="hint">AI가 만든 HTML 파일 하나, 900KB까지 올릴 수 있어요.</p></div>
+    <div class="acts"><button type="button" class="btn" id="uPreview">미리 실행해 보기</button><button type="submit" class="btn go" id="uSend">올리기</button></div>
+    <p class="msg" id="umsg" role="status"></p>
+   </form>
+   <aside class="side">
+    <h3>올리기 전에 확인해요</h3>
+    <ol>
+     <li>크롬에서 열어 보고 잘 작동하나요?</li>
+     <li>HTML 파일 하나로 되어 있나요?</li>
+     <li>남이 만든 캐릭터나 노래를 쓰지 않았나요?</li>
+     <li>작품 안에 친구의 진짜 이름, 전화번호, 사진은 없나요?</li>
+     <li>수업 코드는 선생님께 받았나요?</li>
+    </ol>
+   </aside>
+  </div>
  </section>
 
+ <style>
+ .box{border:2px solid var(--ink);padding:22px;margin-bottom:28px;background:#fff}
+ .box h2{margin:0 0 16px;font-size:30px}
+ .inline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end;margin-bottom:6px}
+ .inline .wide{grid-column:1/-1}
+ .list{display:grid}
+ .item{border:2px solid var(--ink);margin-top:-2px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff}
+ .item:first-child{margin-top:12px}
+ .item .info{flex:1 1 260px}
+ .item h3{margin:0;font-size:23px}
+ .badge{display:inline-block;font-size:12px;padding:1px 8px;margin-left:8px;vertical-align:middle;font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;border:2px solid var(--ink)}
+ .badge.open{background:var(--ink);color:#fff}
+ .seg{display:flex;flex-wrap:wrap;margin-bottom:10px}
+ .seg button{border:2px solid var(--ink);background:#fff;padding:8px 14px;min-height:44px;cursor:pointer;margin:0 -2px -2px 0;font-weight:600;font-size:15px}
+ .seg button.on{background:var(--ink);color:#fff}
+ .real{display:inline-block;background:var(--mist);border:1px solid var(--ink);padding:0 6px;margin-right:4px;font-size:13px;color:var(--ink)}
+ .login{max-width:440px}
+ @media(max-width:560px){.inline{grid-template-columns:minmax(0,1fr)}}
+ </style>
  <section id="v-teacher" hidden>
-  <div class="hero"><h1>선생님 화면</h1><p>학생이 올린 작품을 확인하고 공개해요.</p></div>
-  <form class="form" id="loginForm" style="max-width:420px">
-   <div class="row"><label for="tEmail">이메일</label><input type="email" id="tEmail" autocomplete="username" required></div>
-   <div class="row"><label for="tPw">비밀번호</label><input type="password" id="tPw" autocomplete="current-password" required></div>
+  <form class="form login" id="loginForm">
+   <h2>선생님 로그인</h2>
+   <div class="row"><label for="tEmail">이메일</label><input type="email" id="tEmail" autocomplete="username"></div>
+   <div class="row"><label for="tPw">비밀번호</label><input type="password" id="tPw" autocomplete="current-password"></div>
    <button class="btn go" type="submit">로그인</button>
    <p class="msg" id="lmsg" role="status"></p>
   </form>
+
   <div id="tPanel" hidden>
-   <div class="tabs"><button class="chip on" data-s="pending" type="button">확인 기다리는 작품</button><button class="chip" data-s="approved" type="button">공개 중인 작품</button><button class="chip" id="logout" type="button">로그아웃</button></div>
-   <div class="list" id="tList"></div>
-   <p class="msg" id="tmsg" role="status"></p>
+   <div class="box">
+    <h2>메뉴</h2>
+    <form class="inline" id="mForm">
+     <div class="row"><label for="mName">메뉴 이름</label><input type="text" id="mName" maxlength="30" placeholder="예) 중독송"></div>
+     <div class="row"><label for="mCode">수업 코드</label><input type="text" id="mCode" maxlength="30" placeholder="예) PC_1006"></div>
+     <div class="row wide"><label for="mDesc">설명 <small>선택</small></label><input type="text" id="mDesc" maxlength="100" placeholder="예) 아기상어처럼 중독되는 우리 회사 로고송"></div>
+     <div class="wide"><button class="btn go" type="submit">메뉴 만들기</button></div>
+    </form>
+    <p class="msg" id="mmsg" role="status"></p>
+    <div class="list" id="mList"></div>
+   </div>
+
+   <div class="box">
+    <h2>작품 확인</h2>
+    <div class="seg" id="tStatus"><button class="on" data-s="pending" type="button">확인 기다리는 작품</button><button data-s="approved" type="button">공개 중인 작품</button></div>
+    <div class="seg" id="tMenus"></div>
+    <div class="list" id="tList"></div>
+    <p class="msg" id="tmsg" role="status"></p>
+   </div>
+   <button class="btn" id="logout" type="button">로그아웃</button>
   </div>
  </section>
 </main>
+
+<style>
+dialog{border:2px solid var(--ink);padding:0;width:min(1100px,96vw);height:min(860px,92vh);background:var(--ink);color:#fff}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.dhead h2{margin:0;font-size:26px}
+.dhead .btn{border-color:#fff;background:transparent;color:#fff}
+.dhead .btn:hover{box-shadow:4px 4px 0 #fff}
+.dhead .btn.go{background:#fff;color:var(--ink)}
+dialog iframe{width:100%;height:100%;border:0;background:#fff}
+.dfoot{padding:8px 14px;font-size:14px;margin:0;color:#cfcfcf}
+footer{border-top:2px solid var(--ink)}
+footer .wrap{padding-top:18px;padding-bottom:24px;font-size:14px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+<footer><div class="wrap"><span id="footName">PLAYSTEAM 갤러리</span><span>학생 작품은 선생님이 확인한 뒤 공개돼요.</span></div></footer>
 
 <dialog id="dlg"><div class="dlg">
  <div class="dhead"><h2 id="dTitle">작품</h2><div class="acts" style="margin:0"><button class="btn" id="dDown" type="button">내려받기</button><button class="btn go" id="dClose" type="button">닫기</button></div></div>
@@ -134,55 +243,70 @@ dialog iframe{width:100%;height:100%;border:0;background:#fff}
 </div></dialog>
 
 <script type="module">
-/* ================== 1. 여기만 바꾸면 돼요 ================== */
-const SITE_NAME = "PLAYSTEAM 갤러리";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCaF1UQKHxUr0gTjAOvyALY6QeknpErHKI",
-  authDomain: "studio-f2154.firebaseapp.com",
-  projectId: "studio-f2154",
-  storageBucket: "studio-f2154.firebasestorage.app",
-  messagingSenderId: "82354624308",
-  appId: "1:82354624308:web:5cc19b5069f95acf99f761"
-};
-const FEATURES = ["그림(Canvas)","소리(Web Audio)","마이크","카메라","녹화","날짜·시간","사진 넣기","게임"];
-const COLORS = ["#ff4f86","#2f8cff","#ffb800","#1fb574","#8a5cf6","#ff7a3d","#14a3b8"];
-/* ========================================================== */
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, where, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where, doc, updateDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say = (el, text, kind) => { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); };
-document.title = SITE_NAME;
+const byNew = (a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7);
+const rng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-const ready = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("여기에");
+/* ---------- 설정 (config.js) ---------- */
+let cfg = null, siteName = "PLAYSTEAM 갤러리";
+try { const m = await import("./config.js"); cfg = m.firebaseConfig; if (m.SITE_NAME) siteName = m.SITE_NAME; } catch (e) {}
+const ready = cfg && cfg.apiKey && !String(cfg.apiKey).includes("여기에");
 if (!ready) $("setup").hidden = false;
-const app = ready ? initializeApp(firebaseConfig) : null;
+document.title = siteName; $("logoText").textContent = siteName; $("footName").textContent = siteName;
+const app = ready ? initializeApp(cfg) : null;
 const db = app ? getFirestore(app) : null;
 const auth = app ? getAuth(app) : null;
-const works = db ? collection(db, "works") : null;
+
+/* ---------- 흑백 무늬 ---------- */
+$("tiles").innerHTML = Array.from({ length: 32 }, (_, i) => {
+  const r = rng(i * 97 + 13)(); return `<i class="${r < .35 ? "o" : r < .5 ? "c" : r < .62 ? "n" : ""}"></i>`;
+}).join("");
+function pattern(seed) {
+  const r = rng(hash(seed)), k = Math.floor(r() * 6); let s = "";
+  if (k === 0) for (let y = 0; y < 6; y++) for (let x = 0; x < 14; x++) s += `<circle cx="${10 + x * 20}" cy="${10 + y * 20}" r="${2 + r() * 7}"/>`;
+  if (k === 1) for (let i = -10; i < 30; i++) s += `<rect x="${i * 16}" y="-60" width="${6 + r() * 4}" height="300" transform="rotate(35 140 75)"/>`;
+  if (k === 2) for (let i = 0; i < 7; i++) s += `<rect x="${140 - (i + 1) * 22}" y="${75 - (i + 1) * 22}" width="${(i + 1) * 44}" height="${(i + 1) * 44}" fill="none" stroke="#0b0b0b" stroke-width="6"/>`;
+  if (k === 3) { s += `<circle cx="${60 + r() * 160}" cy="75" r="62"/><circle cx="${r() * 280}" cy="${r() * 150}" r="26" fill="#fff" stroke="#0b0b0b" stroke-width="6"/>`; }
+  if (k === 4) for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) if (r() < .45) s += `<rect x="${x * 32}" y="${y * 32}" width="32" height="32"/>`;
+  if (k === 5) for (let i = 0; i < 8; i++) s += `<path d="M0 ${20 + i * 18} Q 70 ${r() * 150} 140 ${20 + i * 18} T 280 ${20 + i * 18}" fill="none" stroke="#0b0b0b" stroke-width="5"/>`;
+  return `<svg viewBox="0 0 280 150" preserveAspectRatio="xMidYMid slice" fill="#0b0b0b" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- 메뉴 ---------- */
+let menus = [];
+const menuName = id => (menus.find(m => m.id === id) || {}).name || "메뉴 없음";
+async function loadMenus() {
+  if (!db) return;
+  const snap = await getDocs(collection(db, "menus"));
+  menus = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew);
+  $("sMenus").textContent = menus.length;
+}
 
 /* ---------- 화면 바꾸기 ---------- */
-function show() {
-  const v = ["gallery", "upload", "teacher"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "gallery";
-  for (const k of ["gallery", "upload", "teacher"]) $("v-" + k).hidden = k !== v;
+const VIEWS = ["gallery", "upload", "teacher"];
+async function show() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "gallery";
+  for (const k of VIEWS) $("v-" + k).hidden = k !== v;
+  $("band").hidden = v !== "gallery";
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  try { await loadMenus(); } catch (e) {}
   if (v === "gallery") loadGallery();
+  if (v === "upload") fillUploadMenus();
+  if (v === "teacher" && auth && auth.currentUser) loadTeacher();
 }
 window.addEventListener("hashchange", show);
 
-/* ---------- 작품 실행 창 ---------- */
+/* ---------- 실행 창 ---------- */
 let current = null;
-function play(w) {
-  current = w;
-  $("dTitle").textContent = w.title || "작품";
-  $("dFrame").srcdoc = w.html;
-  $("dlg").showModal();
-}
-$("dClose").onclick = () => { $("dFrame").srcdoc = ""; $("dlg").close(); };
+function play(w) { current = w; $("dTitle").textContent = w.title || "작품"; $("dFrame").srcdoc = w.html; $("dlg").showModal(); }
+$("dClose").onclick = () => $("dlg").close();
 $("dlg").addEventListener("close", () => { $("dFrame").srcdoc = ""; });
 $("dDown").onclick = () => current && download(current);
 function download(w) {
@@ -192,43 +316,40 @@ function download(w) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const colorOf = s => COLORS[[...String(s)].reduce((a, c) => a + c.codePointAt(0), 0) % COLORS.length];
 
-/* ---------- 갤러리 ---------- */
-let all = [], filter = "";
-$("fchips").innerHTML = ['전체', ...FEATURES].map((f, i) => `<button type="button" class="chip${i ? "" : " on"}" data-f="${i ? esc(f) : ""}">${esc(f)}</button>`).join("");
-$("fchips").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  filter = b.dataset.f;
-  $("fchips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-  render();
-};
-$("q").oninput = render;
-
+/* ---------- 작품 보기 ---------- */
+let all = [], gMenu = "";
 async function loadGallery() {
-  if (!db) { $("grid").innerHTML = ""; return; }
+  if (!db) return;
   say($("gmsg"), "작품을 불러오는 중이에요…");
   try {
-    const snap = await getDocs(query(works, where("status", "==", "approved")));
-    all = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    const snap = await getDocs(query(collection(db, "works"), where("status", "==", "approved")));
+    all = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byNew);
+    $("sWorks").textContent = all.length;
     say($("gmsg"), "");
-    render();
   } catch (e) { say($("gmsg"), "작품을 불러오지 못했어요. 잠시 뒤에 새로고침해 보세요.", "bad"); }
+  if (gMenu && !menus.some(m => m.id === gMenu)) gMenu = "";
+  const count = id => all.filter(w => !id || w.menuId === id).length;
+  $("gMenus").innerHTML = [{ id: "", name: "전체" }, ...menus].map(m =>
+    `<button type="button" role="tab" class="${m.id === gMenu ? "on" : ""}" data-m="${esc(m.id)}">${esc(m.name)}<small>${count(m.id)}</small></button>`).join("");
+  render();
 }
+$("gMenus").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; gMenu = b.dataset.m; loadGallery(); };
+$("q").oninput = render;
 function render() {
+  const m = menus.find(x => x.id === gMenu);
+  $("gDesc").textContent = m ? (m.desc || "") : "모든 메뉴의 작품을 최신순으로 보여요.";
   const q = $("q").value.trim().toLowerCase();
-  const list = all.filter(w => (!filter || (w.features || []).includes(filter)) &&
+  const list = all.filter(w => (!gMenu || w.menuId === gMenu) &&
     (!q || [w.title, w.company, w.nickname].join(" ").toLowerCase().includes(q)));
-  if (!list.length) { $("grid").innerHTML = `<div class="empty">${all.length ? "찾는 작품이 없어요." : "아직 공개된 작품이 없어요. 첫 작품을 올려 보세요!"}</div>`; return; }
+  if (!list.length) { $("grid").innerHTML = `<div class="empty">${q ? "찾는 작품이 없어요." : "아직 공개된 작품이 없어요."}</div>`; return; }
   $("grid").innerHTML = list.map(w => `
    <article class="card">
-    <div class="cover" style="background:${colorOf(w.company + w.title)}">${esc([...String(w.title || "?")][0])}</div>
+    <div class="cover">${pattern(w.id)}<span class="mtag">${esc(menuName(w.menuId))}</span><span class="letter">${esc([...String(w.title || "?")][0])}</span></div>
     <div class="body">
      <h3>${esc(w.title)}</h3>
      <p class="who">${esc(w.company)} · ${esc(w.nickname)}</p>
      <p class="intro">${esc(w.intro)}</p>
-     <div class="tags">${(w.features || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
      <div class="acts"><button class="btn go" data-play="${esc(w.id)}" type="button">실행하기</button><button class="btn" data-down="${esc(w.id)}" type="button">내려받기</button></div>
     </div>
    </article>`).join("");
@@ -240,7 +361,27 @@ $("grid").onclick = e => {
 };
 
 /* ---------- 작품 올리기 ---------- */
-$("uFeat").innerHTML = FEATURES.map((f, i) => `<label><input type="checkbox" value="${esc(f)}" id="uf${i}">${esc(f)}</label>`).join("");
+function addNameRow(value = "") {
+  const rows = $("uNames").children.length;
+  if (rows >= 8) return;
+  const div = document.createElement("div");
+  div.className = "nameRow";
+  div.innerHTML = `<input type="text" maxlength="12" aria-label="이름 ${rows + 1}" placeholder="이름 ${rows + 1}"><button type="button" aria-label="이 이름 빼기">×</button>`;
+  div.querySelector("input").value = value;
+  div.querySelector("button").onclick = () => { if ($("uNames").children.length > 1) div.remove(); else div.querySelector("input").value = ""; };
+  $("uNames").appendChild(div);
+}
+addNameRow();
+$("addName").onclick = () => { addNameRow(); $("uNames").lastElementChild.querySelector("input").focus(); };
+const getNames = () => [...$("uNames").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+
+function fillUploadMenus() {
+  const open = menus.filter(m => m.open), keep = $("uMenu").value;
+  $("uMenu").innerHTML = open.length
+    ? `<option value="">메뉴를 골라 주세요</option>` + open.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")
+    : `<option value="">지금 작품을 받는 메뉴가 없어요</option>`;
+  if (open.some(m => m.id === keep)) $("uMenu").value = keep;
+}
 async function readFile() {
   const f = $("uFile").files[0];
   if (!f) throw new Error("HTML 파일을 골라 주세요.");
@@ -251,65 +392,120 @@ async function readFile() {
   return html;
 }
 $("uPreview").onclick = async () => {
-  try { const html = await readFile(); play({ title: $("uTitle").value || "미리보기", html }); }
+  try { play({ title: $("uTitle").value || "미리보기", html: await readFile() }); }
   catch (e) { say($("umsg"), e.message, "bad"); }
 };
 $("upForm").onsubmit = async e => {
   e.preventDefault();
-  const v = id => $(id).value.trim();
+  const v = id => $(id).value.trim(), names = getNames();
   if (!db) { say($("umsg"), "아직 사이트 설정이 끝나지 않았어요. 선생님께 알려 주세요.", "bad"); return; }
+  if (!v("uMenu")) { say($("umsg"), "올릴 메뉴를 골라 주세요.", "bad"); return; }
   if (!v("uTitle") || !v("uCompany") || !v("uNick") || !v("uIntro") || !v("uCode")) { say($("umsg"), "빈칸을 모두 채워 주세요.", "bad"); return; }
+  if (!names.length) { say($("umsg"), "만든 사람 이름을 한 명 이상 적어 주세요.", "bad"); return; }
   let html;
   try { html = await readFile(); } catch (err) { say($("umsg"), err.message, "bad"); return; }
   $("uSend").disabled = true; say($("umsg"), "올리는 중이에요…");
   try {
-    await addDoc(works, {
-      title: v("uTitle"), company: v("uCompany"), nickname: v("uNick"), intro: v("uIntro"),
-      features: [...$("uFeat").querySelectorAll("input:checked")].map(x => x.value),
-      html, classCode: v("uCode"), status: "pending", createdAt: serverTimestamp()
-    });
-    $("upForm").reset();
+    const ref = doc(collection(db, "works"));
+    const b = writeBatch(db);
+    b.set(ref, { menuId: v("uMenu"), title: v("uTitle"), company: v("uCompany"), nickname: v("uNick"), intro: v("uIntro"),
+      html, classCode: v("uCode"), status: "pending", createdAt: serverTimestamp() });
+    b.set(doc(db, "workNames", ref.id), { names });
+    await b.commit();
+    const keep = $("uMenu").value; $("upForm").reset(); $("uMenu").value = keep;
+    $("uNames").innerHTML = ""; addNameRow();
     say($("umsg"), "올렸어요! 선생님이 확인하면 갤러리에 보여요.", "good");
   } catch (err) {
-    say($("umsg"), err.code === "permission-denied" ? "수업 코드가 맞지 않거나 글이 너무 길어요. 다시 확인해 주세요." : "올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.", "bad");
+    say($("umsg"), err.code === "permission-denied" ? "수업 코드가 맞지 않거나, 이 메뉴가 지금 작품을 받지 않아요." : "올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.", "bad");
   } finally { $("uSend").disabled = false; }
 };
 
-/* ---------- 선생님 화면 ---------- */
-let tStatus = "pending", tWorks = [];
-if (auth) onAuthStateChanged(auth, u => {
-  $("loginForm").hidden = !!u; $("tPanel").hidden = !u;
-  if (u) loadTeacher();
-});
+/* ---------- 선생님 ---------- */
+let tStatus = "pending", tMenu = "", tWorks = [], codes = {}, realNames = {};
+if (auth) onAuthStateChanged(auth, u => { $("loginForm").hidden = !!u; $("tPanel").hidden = !u; if (u) loadTeacher(); });
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
-  if (!auth) { say($("lmsg"), "아직 Firebase 설정이 들어 있지 않아요.", "bad"); return; }
+  if (!auth) { say($("lmsg"), "아직 Firebase 설정이 없어요.", "bad"); return; }
   try { await signInWithEmailAndPassword(auth, $("tEmail").value.trim(), $("tPw").value); say($("lmsg"), ""); }
   catch (err) { say($("lmsg"), "이메일이나 비밀번호가 맞지 않아요.", "bad"); }
 };
 $("logout").onclick = () => signOut(auth);
-document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-  tStatus = b.dataset.s;
-  document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b));
-  loadTeacher();
-});
+
 async function loadTeacher() {
+  try {
+    await loadMenus();
+    const cs = await getDocs(collection(db, "menuCodes"));
+    codes = Object.fromEntries(cs.docs.map(d => [d.id, d.data().code]));
+    say($("mmsg"), "");
+  } catch (e) { say($("mmsg"), "메뉴를 불러오지 못했어요. 이 계정이 규칙에 적은 선생님 이메일인지 확인해 주세요.", "bad"); }
+  $("mList").innerHTML = menus.length ? menus.map(m => `
+   <div class="item">
+    <div class="info"><h3>${esc(m.name)}<span class="badge ${m.open ? "open" : ""}">${m.open ? "작품 받는 중" : "받기 닫힘"}</span></h3>
+     <p class="who">수업 코드 ${esc(codes[m.id] || "?")}${m.desc ? " · " + esc(m.desc) : ""}</p></div>
+    <div class="acts" style="margin:0">
+     <button class="btn" data-mt="${esc(m.id)}" type="button">${m.open ? "받기 닫기" : "받기 열기"}</button>
+     <button class="btn quiet" data-md="${esc(m.id)}" type="button">메뉴 삭제</button>
+    </div>
+   </div>`).join("") : `<div class="empty" style="margin-top:12px">아직 메뉴가 없어요. 위에서 첫 메뉴를 만들어 보세요.</div>`;
+  if (tMenu && !menus.some(m => m.id === tMenu)) tMenu = "";
+  $("tMenus").innerHTML = [{ id: "", name: "모든 메뉴" }, ...menus].map(m =>
+    `<button type="button" class="${m.id === tMenu ? "on" : ""}" data-tm="${esc(m.id)}">${esc(m.name)}</button>`).join("");
+  loadWorks();
+}
+
+$("mForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("mName").value.trim(), code = $("mCode").value.trim(), desc = $("mDesc").value.trim();
+  if (!name || !code) { say($("mmsg"), "메뉴 이름과 수업 코드를 적어 주세요.", "bad"); return; }
+  try {
+    const ref = doc(collection(db, "menus"));
+    const b = writeBatch(db);
+    b.set(ref, { name, desc, open: true, createdAt: serverTimestamp() });
+    b.set(doc(db, "menuCodes", ref.id), { code });
+    await b.commit();
+    $("mForm").reset();
+    say($("mmsg"), `'${name}' 메뉴를 만들었어요. 학생들에게 수업 코드 ${code}를 알려 주세요.`, "good");
+    loadTeacher();
+  } catch (err) { say($("mmsg"), "메뉴를 만들지 못했어요. 선생님 계정으로 로그인했는지 확인해 주세요.", "bad"); }
+};
+$("mList").onclick = async e => {
+  const t = e.target.closest("[data-mt]"), d = e.target.closest("[data-md]");
+  try {
+    if (t) { const m = menus.find(x => x.id === t.dataset.mt); await updateDoc(doc(db, "menus", m.id), { open: !m.open }); loadTeacher(); }
+    if (d) {
+      if (d.dataset.sure !== "1") { d.dataset.sure = "1"; d.textContent = "정말 삭제? (작품은 남아요)"; return; }
+      const b = writeBatch(db); b.delete(doc(db, "menus", d.dataset.md)); b.delete(doc(db, "menuCodes", d.dataset.md)); await b.commit();
+      loadTeacher();
+    }
+  } catch (err) { say($("mmsg"), "처리하지 못했어요. 다시 눌러 주세요.", "bad"); }
+};
+
+$("tStatus").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; tStatus = b.dataset.s; $("tStatus").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); loadWorks(); };
+$("tMenus").onclick = e => { const b = e.target.closest("[data-tm]"); if (!b) return; tMenu = b.dataset.tm; $("tMenus").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); loadWorks(); };
+
+async function loadWorks() {
   say($("tmsg"), "불러오는 중이에요…");
   try {
-    const snap = await getDocs(query(works, where("status", "==", tStatus)));
-    tWorks = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    const [snap, ns] = await Promise.all([
+      getDocs(query(collection(db, "works"), where("status", "==", tStatus))),
+      getDocs(collection(db, "workNames"))
+    ]);
+    realNames = Object.fromEntries(ns.docs.map(d => [d.id, d.data().names || []]));
+    tWorks = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(w => !tMenu || w.menuId === tMenu).sort(byNew);
     say($("tmsg"), "");
-    $("tList").innerHTML = tWorks.length ? tWorks.map(w => `
-     <div class="item">
-      <div class="info"><h3>${esc(w.title)}</h3><p class="who">${esc(w.company)} · ${esc(w.nickname)} · 수업 코드 ${esc(w.classCode)} · ${w.createdAt ? new Date(w.createdAt.seconds * 1000).toLocaleString("ko-KR") : ""}</p><p class="intro">${esc(w.intro)}</p></div>
-      <div class="acts" style="margin:0;flex-wrap:wrap">
-       <button class="btn" data-a="see" data-id="${esc(w.id)}" type="button">미리보기</button>
-       ${tStatus === "pending" ? `<button class="btn ok" data-a="ok" data-id="${esc(w.id)}" type="button">공개하기</button>` : `<button class="btn" data-a="hide" data-id="${esc(w.id)}" type="button">숨기기</button>`}
-       <button class="btn warn" data-a="del" data-id="${esc(w.id)}" type="button">삭제</button>
-      </div>
-     </div>`).join("") : `<div class="empty">${tStatus === "pending" ? "확인을 기다리는 작품이 없어요." : "공개 중인 작품이 없어요."}</div>`;
-  } catch (e) { say($("tmsg"), "불러오지 못했어요. 이 계정이 선생님 계정으로 등록되어 있는지 확인해 주세요.", "bad"); }
+  } catch (e) { say($("tmsg"), "작품을 불러오지 못했어요.", "bad"); return; }
+  $("tList").innerHTML = tWorks.length ? tWorks.map(w => `
+   <div class="item">
+    <div class="info"><h3>${esc(w.title)}</h3>
+     <p class="who">${esc(menuName(w.menuId))} · ${esc(w.company)} · 별명 ${esc(w.nickname)} · ${w.createdAt ? new Date(w.createdAt.seconds * 1000).toLocaleString("ko-KR") : ""}</p>
+     <p class="who" style="margin-top:4px">${(realNames[w.id] || []).map(n => `<span class="real">${esc(n)}</span>`).join("") || "이름 없음"}</p>
+     <p class="intro">${esc(w.intro)}</p></div>
+    <div class="acts" style="margin:0">
+     <button class="btn" data-a="see" data-id="${esc(w.id)}" type="button">미리보기</button>
+     ${tStatus === "pending" ? `<button class="btn go" data-a="ok" data-id="${esc(w.id)}" type="button">공개하기</button>` : `<button class="btn" data-a="hide" data-id="${esc(w.id)}" type="button">숨기기</button>`}
+     <button class="btn quiet" data-a="del" data-id="${esc(w.id)}" type="button">삭제</button>
+    </div>
+   </div>`).join("") : `<div class="empty" style="margin-top:12px">${tStatus === "pending" ? "확인을 기다리는 작품이 없어요." : "공개 중인 작품이 없어요."}</div>`;
 }
 $("tList").onclick = async e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
@@ -320,9 +516,9 @@ $("tList").onclick = async e => {
     if (b.dataset.a === "hide") await updateDoc(doc(db, "works", w.id), { status: "pending" });
     if (b.dataset.a === "del") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "정말 삭제?"; return; }
-      await deleteDoc(doc(db, "works", w.id));
+      const bt = writeBatch(db); bt.delete(doc(db, "works", w.id)); bt.delete(doc(db, "workNames", w.id)); await bt.commit();
     }
-    loadTeacher();
+    loadWorks();
   } catch (err) { say($("tmsg"), "처리하지 못했어요. 다시 눌러 주세요.", "bad"); }
 };
 
