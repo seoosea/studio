@@ -228,7 +228,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .dhead .btn{border-color:#fff;background:transparent;color:#fff}
 .dhead .btn:hover{box-shadow:4px 4px 0 #fff}
 .dhead .btn.go{background:#fff;color:var(--ink)}
-dialog iframe{width:100%;height:100%;border:0;background:#fff}
+.stage2{position:relative;min-height:0;background:#fff}
+dialog iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.dload{position:absolute;inset:0;background:#fff;color:#0b0b0b;display:grid;place-items:center;font-size:16px;padding:20px;text-align:center}
 .dfoot{padding:8px 14px;font-size:14px;margin:0;color:#cfcfcf}
 footer{border-top:2px solid var(--ink)}
 footer a.admin{color:var(--soft)}
@@ -239,7 +241,7 @@ footer .wrap{padding-top:18px;padding-bottom:24px;font-size:14px;color:var(--sof
 
 <dialog id="dlg"><div class="dlg">
  <div class="dhead"><h2 id="dTitle">작품</h2><div class="acts" style="margin:0"><button class="btn" id="dDown" type="button">내려받기</button><button class="btn go" id="dClose" type="button">닫기</button></div></div>
- <iframe id="dFrame" title="작품 실행 화면" sandbox="allow-scripts allow-downloads allow-pointer-lock allow-modals" allow="microphone; camera; autoplay; fullscreen"></iframe>
+ <div class="stage2"><iframe id="dFrame" title="작품 실행 화면" sandbox="allow-scripts allow-downloads allow-pointer-lock allow-modals allow-forms" allow="microphone; camera; autoplay; fullscreen"></iframe><div class="dload" id="dLoad">작품을 불러오는 중이에요…</div></div>
  <p class="dfoot">마이크나 저장 기능이 안 되면 '내려받기'를 눌러 크롬으로 열어 보세요.</p>
 </div></dialog>
 
@@ -305,7 +307,6 @@ window.addEventListener("hashchange", show);
 
 /* ---------- 실행 창 ---------- */
 let current = null;
-const note = t => `<p style="font:16px/1.6 sans-serif;padding:28px;margin:0">${t}</p>`;
 // 작품 내용은 여러 조각(workParts)으로 나눠 저장돼 있어서, 실행할 때만 불러와요
 async function getHtml(w) {
   if (w.html) return w.html;
@@ -314,14 +315,32 @@ async function getHtml(w) {
   w.html = snaps.map(p => p.exists() ? p.data().data : "").join("");
   return w.html;
 }
+// 격리된 창에서는 브라우저 저장 기능(localStorage 등)이 막혀 있어요.
+// 작품이 멈추지 않도록, 실행할 때만 임시 저장 공간을 대신 넣어 줘요. (내려받은 파일은 원래 그대로)
+const SHIM = `<script>(function(){
+function mk(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
+["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e2){}}});
+try{document.cookie}catch(e){try{Object.defineProperty(document,"cookie",{get:function(){return ""},set:function(){},configurable:true})}catch(e2){}}
+window.addEventListener("error",function(ev){var b=document.getElementById("__ps_err");if(!b){b=document.createElement("div");b.id="__ps_err";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#000;color:#fff;font:14px/1.5 sans-serif;padding:10px 14px";(document.body||document.documentElement).appendChild(b)}b.textContent="이 작품에서 오류가 났어요. 잘 안 되면 '내려받기'를 눌러 크롬으로 열어 보세요.";});
+})();<\/script>`;
+function prep(html) {
+  const head = html.match(/<head[^>]*>/i);
+  if (head) return html.replace(head[0], head[0] + SHIM);
+  const root = html.match(/<html[^>]*>/i);
+  if (root) return html.replace(root[0], root[0] + SHIM);
+  return SHIM + html;
+}
+$("dFrame").addEventListener("load", () => { if ($("dFrame").srcdoc) $("dLoad").hidden = true; });
 async function play(w) {
   current = w; $("dTitle").textContent = w.title || "작품";
-  $("dFrame").srcdoc = note("작품을 불러오는 중이에요…"); $("dlg").showModal();
-  try { $("dFrame").srcdoc = await getHtml(w); }
-  catch (e) { $("dFrame").srcdoc = note("작품을 불러오지 못했어요. 잠시 뒤에 다시 열어 보세요."); }
+  $("dLoad").textContent = "작품을 불러오는 중이에요…"; $("dLoad").hidden = false;
+  $("dFrame").removeAttribute("srcdoc");
+  $("dlg").showModal();
+  try { $("dFrame").srcdoc = prep(await getHtml(w)); }
+  catch (e) { $("dLoad").textContent = "작품을 불러오지 못했어요. 잠시 뒤에 다시 열어 보세요."; }
 }
 $("dClose").onclick = () => $("dlg").close();
-$("dlg").addEventListener("close", () => { $("dFrame").srcdoc = ""; });
+$("dlg").addEventListener("close", () => { $("dFrame").removeAttribute("srcdoc"); });
 $("dDown").onclick = () => current && download(current);
 async function download(w) {
   let html; try { html = await getHtml(w); } catch (e) { return; }
