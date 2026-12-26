@@ -149,7 +149,7 @@ nav a.on{background:var(--ink);color:#fff}
     </div>
     <div class="row"><label for="uIntro">한 줄 소개</label><textarea id="uIntro" maxlength="120" placeholder="예) 버튼만 누르면 우리 회사 로고송이 나와요"></textarea></div>
     <div class="row"><label for="uCode">수업 코드</label><input type="text" id="uCode" maxlength="30" autocomplete="off"></div>
-    <div class="row"><label for="uFile">HTML 파일</label><input type="file" id="uFile" accept=".html,.htm,text/html"><p class="hint">AI가 만든 HTML 파일 하나, 900KB까지 올릴 수 있어요.</p></div>
+    <div class="row"><label for="uFile">HTML 파일</label><input type="file" id="uFile" accept=".html,.htm,text/html"><p class="hint">AI가 만든 HTML 파일 하나, 5MB까지 올릴 수 있어요.</p></div>
     <div class="acts"><button type="button" class="btn" id="uPreview">미리 실행해 보기</button><button type="submit" class="btn go" id="uSend">올리기</button></div>
     <p class="msg" id="umsg" role="status"></p>
    </form>
@@ -245,7 +245,7 @@ footer .wrap{padding-top:18px;padding-bottom:24px;font-size:14px;color:var(--sof
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, doc, updateDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, query, where, doc, updateDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const $ = id => document.getElementById(id);
@@ -305,14 +305,29 @@ window.addEventListener("hashchange", show);
 
 /* ---------- 실행 창 ---------- */
 let current = null;
-function play(w) { current = w; $("dTitle").textContent = w.title || "작품"; $("dFrame").srcdoc = w.html; $("dlg").showModal(); }
+const note = t => `<p style="font:16px/1.6 sans-serif;padding:28px;margin:0">${t}</p>`;
+// 작품 내용은 여러 조각(workParts)으로 나눠 저장돼 있어서, 실행할 때만 불러와요
+async function getHtml(w) {
+  if (w.html) return w.html;
+  const n = w.parts || 0;
+  const snaps = await Promise.all(Array.from({ length: n }, (_, i) => getDoc(doc(db, "workParts", `${w.id}_${i}`))));
+  w.html = snaps.map(p => p.exists() ? p.data().data : "").join("");
+  return w.html;
+}
+async function play(w) {
+  current = w; $("dTitle").textContent = w.title || "작품";
+  $("dFrame").srcdoc = note("작품을 불러오는 중이에요…"); $("dlg").showModal();
+  try { $("dFrame").srcdoc = await getHtml(w); }
+  catch (e) { $("dFrame").srcdoc = note("작품을 불러오지 못했어요. 잠시 뒤에 다시 열어 보세요."); }
+}
 $("dClose").onclick = () => $("dlg").close();
 $("dlg").addEventListener("close", () => { $("dFrame").srcdoc = ""; });
 $("dDown").onclick = () => current && download(current);
-function download(w) {
+async function download(w) {
+  let html; try { html = await getHtml(w); } catch (e) { return; }
   const name = (String(w.title || "작품").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "작품") + ".html";
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([w.html], { type: "text/html" }));
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -382,13 +397,13 @@ function fillUploadMenus() {
     : `<option value="">지금 작품을 받는 메뉴가 없어요</option>`;
   if (open.some(m => m.id === keep)) $("uMenu").value = keep;
 }
+const MAX_BYTES = 5000000, CHUNK = 300000;
 async function readFile() {
   const f = $("uFile").files[0];
   if (!f) throw new Error("HTML 파일을 골라 주세요.");
-  if (f.size > 900000) throw new Error("파일이 너무 커요. 900KB까지 올릴 수 있어요.");
+  if (f.size > MAX_BYTES) throw new Error("파일이 너무 커요. 5MB까지 올릴 수 있어요. 사진이나 소리를 줄여 보세요.");
   const html = await f.text();
   if (!/<[a-z!]/i.test(html)) throw new Error("HTML 파일이 아닌 것 같아요.");
-  if (html.length > 300000) throw new Error("파일이 너무 커요. 사진이나 소리를 줄여 보세요.");
   return html;
 }
 $("uPreview").onclick = async () => {
@@ -407,10 +422,13 @@ $("upForm").onsubmit = async e => {
   $("uSend").disabled = true; say($("umsg"), "올리는 중이에요…");
   try {
     const ref = doc(collection(db, "works"));
+    const chunks = [];
+    for (let i = 0; i < html.length; i += CHUNK) chunks.push(html.slice(i, i + CHUNK));
     const b = writeBatch(db);
     b.set(ref, { menuId: v("uMenu"), title: v("uTitle"), company: v("uCompany"), nickname: v("uNick"), intro: v("uIntro"),
-      html, classCode: v("uCode"), status: "pending", createdAt: serverTimestamp() });
+      parts: chunks.length, classCode: v("uCode"), status: "pending", createdAt: serverTimestamp() });
     b.set(doc(db, "workNames", ref.id), { names });
+    chunks.forEach((data, i) => b.set(doc(db, "workParts", `${ref.id}_${i}`), { workId: ref.id, i, data }));
     await b.commit();
     const keep = $("uMenu").value; $("upForm").reset(); $("uMenu").value = keep;
     $("uNames").innerHTML = ""; addNameRow();
@@ -524,7 +542,9 @@ $("tList").onclick = async e => {
     if (b.dataset.a === "hide") await updateDoc(doc(db, "works", w.id), { status: "pending" });
     if (b.dataset.a === "del") {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "정말 삭제?"; return; }
-      const bt = writeBatch(db); bt.delete(doc(db, "works", w.id)); bt.delete(doc(db, "workNames", w.id)); await bt.commit();
+      const bt = writeBatch(db); bt.delete(doc(db, "works", w.id)); bt.delete(doc(db, "workNames", w.id));
+      for (let i = 0; i < (w.parts || 0); i++) bt.delete(doc(db, "workParts", `${w.id}_${i}`));
+      await bt.commit();
     }
     loadWorks();
   } catch (err) { say($("tmsg"), "처리하지 못했어요. 다시 눌러 주세요.", "bad"); }
